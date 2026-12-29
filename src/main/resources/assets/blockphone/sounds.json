@@ -1,0 +1,12 @@
+{
+  "drop": {
+    "sounds": [
+      "blockphone:drop"
+    ]
+  },
+  "tap": {
+    "sounds": [
+      "blockphone:tap"
+    ]
+  }
+}

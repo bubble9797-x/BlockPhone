@@ -52,6 +52,7 @@ jar { from('LICENSE') { rename { 'LICENSE_BlockPhone' } } }
 test { useJUnitPlatform() }
 tasks.register('classpath') {
     doLast {
-        file(".gradle/$mc.cp").text = sourceSets.client.compileClasspath.asPath
+        file(".gradle/${mc}.cp").text = sourceSets.client.compileClasspath.asPath
     }
 }
+
