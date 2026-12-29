@@ -1,0 +1,39 @@
+{
+  "parent": "blockphone:item/phone_black",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -6.5,
+        -18.5,
+        -1.75
+      ],
+      "translation": [
+        -1.9500000000000002,
+        6.3,
+        -2.35
+      ],
+      "scale": [
+        0.542,
+        0.542,
+        0.542
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -6.5,
+        -18.5,
+        -1.75
+      ],
+      "translation": [
+        -1.9500000000000002,
+        6.3,
+        -2.35
+      ],
+      "scale": [
+        0.542,
+        0.542,
+        0.542
+      ]
+    }
+  }
+}

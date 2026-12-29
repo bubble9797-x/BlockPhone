@@ -1,0 +1,39 @@
+{
+  "parent": "blockphone:item/phone_silver",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -5.8,
+        -19.2,
+        -2.1
+      ],
+      "translation": [
+        -1.7399999999999998,
+        6.16,
+        -2.42
+      ],
+      "scale": [
+        0.536,
+        0.536,
+        0.536
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -5.8,
+        -19.2,
+        -2.1
+      ],
+      "translation": [
+        -1.7399999999999998,
+        6.16,
+        -2.42
+      ],
+      "scale": [
+        0.536,
+        0.536,
+        0.536
+      ]
+    }
+  }
+}

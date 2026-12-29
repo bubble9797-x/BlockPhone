@@ -34,6 +34,9 @@ abstract class Platform extends Screen {
     static void sound(SoundEvent sound,float volume) {
         MC.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound),1f,volume));
     }
+    @Override public void extractBackground(GuiGraphicsExtractor g) {
+        if (PhoneClient.shutter==0) super.extractBackground(g);
+    }
     void dispose() {
         if(texture==null) return;
         MC.getTextureManager().release(TEXTURE);

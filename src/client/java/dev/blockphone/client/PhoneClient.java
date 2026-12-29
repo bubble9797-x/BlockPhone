@@ -66,7 +66,14 @@ public final class PhoneClient implements ClientModInitializer, Bridge {
     private void show(String color) {
         if (MC.player==null || MC.level==null) return;
         if (phone==null) init();
-        if (color!=null) phone.l.color=color;
+        if (color!=null) {
+            phone.l.color=color;
+            if (phone.animated()) {
+                var held=MC.player.getMainHandItem();
+                if (held.getItem()!=Phones.ITEMS.get(color)) held=MC.player.getOffhandItem();
+                if (held.getItem()==Phones.ITEMS.get(color)) MC.player.getCooldowns().addCooldown(held,10);
+            }
+        }
         phone.closing=0;
         phone.open(phone.l.lock?Shell.LOCK:Shell.HOME);
         Platform.screen(new PhoneScreen(phone));

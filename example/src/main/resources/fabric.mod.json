@@ -1,0 +1,6 @@
+{
+  "schemaVersion":1, "id":"blockphone_sunrise", "name":"Sunrise for BlockPhone",
+  "version":"1.0.0", "license":"MIT",
+  "entrypoints":{"main":["dev.blockphone.example.Sunrise"],"client":["dev.blockphone.example.SunriseClient"]},
+  "depends":{"blockphone":">=0.1.0-alpha.1","fabricloader":">=0.20.1","java":">=21"}
+}

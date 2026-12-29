@@ -57,3 +57,40 @@ tasks.register('classpath') {
 }
 
 
+
+if (project.hasProperty("smoke")) {
+    sourceSets.client.java.srcDir("src/smoke/java")
+    processResources {
+        inputs.property("smoke", true)
+        filesMatching("fabric.mod.json") {
+            filter { line -> line.replace('"entrypoints": {', '"entrypoints": { "fabric-client-gametest": ["dev.blockphone.client.GameSmoke"],') }
+        }
+    }
+    loom.runs.client {
+        vmArg "-Dfabric.client.gametest"
+        vmArg "-Dfabric.client.gametest.modid=blockphone"
+        vmArg "-Xmx2400m"
+        programArgs "--width", "1280", "--height", "800"
+        runDir "run-smoke"
+    }
+    tasks.withType(Jar).configureEach { enabled = false }
+}
+sourceSets.test.compileClasspath += sourceSets.client.output
+sourceSets.test.runtimeClasspath += sourceSets.client.output
+
+sourceSets {
+    example {
+        java.srcDir "example/src/main/java"
+        resources.srcDir "example/src/main/resources"
+        compileClasspath += sourceSets.client.compileClasspath + sourceSets.main.output + sourceSets.client.output
+    }
+}
+tasks.register("exampleJar", Jar) {
+    archiveBaseName.set("Sunrise")
+    from sourceSets.example.output
+    from("LICENSE")
+}
+tasks.named("build") { dependsOn "exampleJar" }
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(["-Xlint:unchecked", "-Xlint:rawtypes", "-Werror"])
+}

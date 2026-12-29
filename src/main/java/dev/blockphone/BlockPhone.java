@@ -120,7 +120,7 @@ public final class BlockPhone implements ModInitializer {
 
     private static void commands() {
         CommandRegistrationCallback.EVENT.register((dispatcher,access,env) -> {
-            var root = literal("blockphone").requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER));
+            var root = literal("blockphone").requires(hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
             root.then(literal("help").executes(c -> {
                 c.getSource().sendSuccess(() -> Component.literal("/blockphone give <player> [colour] · reload · announce <text> · reset|mute|unmute <player> · debug · reports"),false);
                 return 1;
@@ -132,7 +132,7 @@ public final class BlockPhone implements ModInitializer {
                 c.getSource().sendSuccess(() -> Component.literal("BlockPhone reloaded. Use /reload for recipes."),true);
                 return 1;
             }));
-            root.then(literal("announce").then(argument("text",greedyString()).executes(c -> {
+            root.then(literal("announce").then(argument("text",Crafting.text(true)).executes(c -> {
                 String message = getString(c,"text");
                 if (message.isBlank() || message.length()>300) return 0;
                 service.admin("announce",null,message);
@@ -152,7 +152,7 @@ public final class BlockPhone implements ModInitializer {
             }
             root.then(literal("give").then(argument("player",EntityArgument.player())
                 .executes(c -> give(EntityArgument.getPlayer(c,"player"),"black"))
-                .then(argument("colour",word()).executes(c -> give(EntityArgument.getPlayer(c,"player"),getString(c,"colour"))))));
+                .then(argument("colour",Crafting.text(false)).executes(c -> give(EntityArgument.getPlayer(c,"player"),getString(c,"colour"))))));
             root.then(literal("debug").executes(c -> {
                 c.getSource().sendSuccess(() -> Component.literal("Schema "+service.db.schema+" · "+service.db.users.size()
                     +" profiles · "+service.db.teams.size()+" teams · "+service.db.reports.size()+" reports"),false);
@@ -174,4 +174,3 @@ public final class BlockPhone implements ModInitializer {
         return 1;
     }
 }
-
