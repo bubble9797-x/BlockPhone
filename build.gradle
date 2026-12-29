@@ -31,8 +31,8 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
 sourceSets {
-    main.java.srcDir("versions/$mc/main")
-    client.java.srcDir("versions/$mc/client")
+    main.java.srcDir("versions/${legacy ? 'legacy' : mc=='26.4' ? 'winter' : 'modern'}/main")
+    client.java.srcDir("versions/${legacy ? 'legacy' : mc.startsWith('26.1') ? 'modern' : mc=='26.4' ? 'winter' : 'summer'}/client")
 }
 processResources {
     def vars = [version:version, minecraft:mc, java:target, api:versions[mc], loader:loader]
@@ -55,4 +55,5 @@ tasks.register('classpath') {
         file(".gradle/${mc}.cp").text = sourceSets.client.compileClasspath.asPath
     }
 }
+
 
