@@ -1,0 +1,57 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+}
+def versions = new Properties()
+file('versions.properties').withInputStream { versions.load(it) }
+if (!versions.containsKey(mc)) throw new GradleException("Unsupported Minecraft version $mc")
+def legacy = mc == '1.21.11'
+def target = legacy ? 21 : 25
+apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+version = modVersion + '+' + mc
+group = 'dev.blockphone'
+layout.buildDirectory.set(file("build/$mc"))
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        blockphone {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+repositories { mavenCentral() }
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    if (legacy) mappings loom.officialMojangMappings()
+    def conf = legacy ? 'modImplementation' : 'implementation'
+    add(conf, "net.fabricmc:fabric-loader:$loader")
+    add(conf, "net.fabricmc.fabric-api:fabric-api:${versions[mc]}+$mc")
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+sourceSets {
+    main.java.srcDir("versions/$mc/main")
+    client.java.srcDir("versions/$mc/client")
+}
+processResources {
+    def vars = [version:version, minecraft:mc, java:target, api:versions[mc], loader:loader]
+    inputs.properties(vars)
+    filesMatching("fabric.mod.json") { expand(vars) }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = target
+    options.encoding = "UTF-8"
+}
+java {
+    sourceCompatibility = JavaVersion.toVersion(target)
+    targetCompatibility = JavaVersion.toVersion(target)
+    withSourcesJar()
+}
+jar { from('LICENSE') { rename { 'LICENSE_BlockPhone' } } }
+test { useJUnitPlatform() }
+tasks.register('classpath') {
+    doLast {
+        file(".gradle/$mc.cp").text = sourceSets.client.compileClasspath.asPath
+    }
+}

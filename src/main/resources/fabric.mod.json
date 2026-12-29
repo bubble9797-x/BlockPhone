@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "blockphone",
+  "version": "${version}",
+  "name": "BlockPhone",
+  "description": "A pocket dashboard for your Minecraft world.",
+  "authors": ["BlockPhone contributors"],
+  "license": "MIT",
+  "icon": "assets/blockphone/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.blockphone.BlockPhone"], "client": ["dev.blockphone.client.PhoneClient"] },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": ">=${api}"
+  }
+}
