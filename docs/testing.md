@@ -14,7 +14,7 @@ These results describe the development alpha. All seven versions were exercised 
 | 26.3 | Pass | 1440 × 900 | Pass | Pending |
 | 26.4 | Pass | 1280 × 800 | Pass | Pass |
 
-The test JVM used JDK 25. The oldest target compiles to Java 21 bytecode and still needs a separate Java 21 runtime check. The 26.4 dedicated connection used one development client and a disposable, loopback-only Fabric test server. It exercised the P shortcut, server synchronization, team creation, camera capture and reconnecting the screen. Multiple UUIDs were exercised in the service tests. No real-world user data was used. Windows performance counters, development account lookups and a migrated graphics option produced warnings during game startup. A transient Mojang asset download failed for 26.3 and the retry succeeded.
+The [Linux CI run](https://github.com/bubble9797-x/BlockPhone/actions/runs/52536101826) built all seven targets, ran 13 automated tests per target, verified JAR contents and uploaded the seven testing artifacts. The local clean builds also passed 91 test executions. We additionally ran all 13 service and UI tests against the remapped 1.21.11 JAR with Temurin 21.0.13.1. Minecraft gameplay itself used JDK 25 on Windows. The 26.4 dedicated connection used one development client and a disposable, loopback-only Fabric test server. It exercised the P shortcut, server synchronization, team creation, camera capture and reconnecting the screen. An additional 26.4 client connected to Mojang's unmodified server on loopback. The P shortcut opened local mode, Messages showed the service was unavailable and the calculator accepted a tap on 7. A temporary vanilla chat warning covered part of the screen during login. Multiple UUIDs were exercised in the service tests. No real-world user data was used. Windows performance counters, development account lookups and a migrated graphics option produced warnings during game startup. A transient Mojang asset download failed for 26.3 and the retry succeeded.
 
 Development found and corrected two 26.4 command registration failures and an oversized first-person model. Test and distribution build paths were separated after the package inspector detected a test fixture in a build during local testing. The custom item and UI were visually inspected in-game. Repeated screen redraws are checked for surface reuse and bounded control lists. A long-duration GPU or heap leak benchmark remains outstanding.
 
@@ -34,7 +34,7 @@ For the separate server-only JVM run `./gradlew -Pmc=26.4 -PheadlessTest runServ
 
 ## Release checklist
 
-- Test with separate authenticated players on a dedicated server and on a server without the mod.
+- Test with separate authenticated players on a dedicated server. Repeat the 26.4 offline and multiplayer checks on older targets.
 - Check invites, moderation, offline mail, reconnects, restarts and hard disconnects. Confirm that blocked players cannot receive private location updates.
 - Exercise several GUI scales, controller and keyboard conflicts, camera storage, long messages, busy directories and resource reloads.
 - Profile native texture usage and heap across many world joins and screen closures. Check disk latency with representative world sizes.

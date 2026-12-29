@@ -4,7 +4,7 @@
 
 A Fabric smartphone for Minecraft Java Edition. Send a private message from your world, keep a shared team bulletin, photograph a build, or mark a place to revisit.
 
-**Development alpha.** Local builds and CI artifacts are for testing on backed-up worlds. Single-player and headless startup passed on Windows for every target. One 26.4 client connected to a dedicated test server. Full multi-user and cross-platform gameplay validation is still pending. There is no public Modrinth release.
+**Development alpha.** Local builds and CI artifacts are for testing on backed-up worlds. Single-player and headless startup passed on Windows for every target. The 26.4 client passed dedicated and unmodified server connection tests. Full multi-user and cross-platform gameplay validation is still pending. There is no public Modrinth release.
 
 [Version matrix](docs/compatibility.md) · [Server setup](docs/server.md) · [Developer API](docs/API.md) · [Testing](docs/testing.md) · [Issues](https://github.com/bubble9797-x/BlockPhone/issues)
 
