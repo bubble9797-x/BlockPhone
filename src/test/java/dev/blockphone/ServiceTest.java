@@ -133,7 +133,7 @@ class ServiceTest {
         assertTrue(read(a).locations.containsKey(b));
         rules.battery=true;
         read(b).self.battery=0;
-        assertTrue(doAs(b,"unshare",null,""));
+        assertEquals("Location sharing off",s.act(b,new Action("unshare","",""),pos));
         assertTrue(read(a).locations.isEmpty());
     }
     @Test void progressionCapsAndNeverAppliesToVanillaAttributes() {

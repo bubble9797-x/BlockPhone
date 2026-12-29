@@ -4,7 +4,7 @@
 
 A Fabric smartphone for Minecraft Java Edition. Send a private message from your world, keep a shared team bulletin, photograph a build, or mark a place to revisit.
 
-**Development alpha.** Local builds and CI artifacts are for testing on backed-up worlds. Dedicated server and cross-platform validation are ongoing. There is no public Modrinth release.
+**Development alpha.** Local builds and CI artifacts are for testing on backed-up worlds. Single-player and headless startup passed on Windows for every target. One 26.4 client connected to a dedicated test server. Full multi-user and cross-platform gameplay validation is still pending. There is no public Modrinth release.
 
 [Version matrix](docs/compatibility.md) · [Server setup](docs/server.md) · [Developer API](docs/API.md) · [Testing](docs/testing.md) · [Issues](https://github.com/bubble9797-x/BlockPhone/issues)
 
@@ -62,6 +62,6 @@ python3 tools/verify.py 26.4
 ./gradlew -Pmc=26.4 runClient
 ```
 
-On Windows use ` .\gradlew.bat "-Pmc=26.4" build` and `py tools/verify.py 26.4`. The installable JAR is in `build/<game>/libs/`. See [Contributing](CONTRIBUTING.md) for the complete matrix, the example mod and steps for adding a release.
+On Windows use `.\gradlew.bat "-Pmc=26.4" build` and `py tools/verify.py 26.4`. The installable JAR is in `build/<game>/libs/`. The [CI build runs](https://github.com/bubble9797-x/BlockPhone/actions/workflows/build.yml) also contain per-version testing artifacts. Select a successful run, then download the artifact matching your game. See [Contributing](CONTRIBUTING.md) for the complete matrix, the example mod and steps for adding a release.
 
 MIT for original code and assets. Minecraft and Fabric are required separately. The Gradle wrapper retains its upstream Apache 2.0 licence. This independent project is unaffiliated with Mojang, Microsoft, Apple, Strength SMP and PhoneLink.

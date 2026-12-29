@@ -1,6 +1,24 @@
 # Validation record
 
-This is development software. No production or Modrinth release is approved.
+## Windows test run · 29 December 2026
+
+These results describe the development alpha. All seven versions were exercised during development. Fixed bugs and packaging changes were followed by rebuilds. The game runs are not a certification of the final production JARs.
+
+| Minecraft | Single-player | Window | Dedicated JVM startup and five recipes | Dedicated connection |
+| --- | --- | --- | --- | --- |
+| 1.21.11 | Pass | 960 × 540 | Pass | Pending |
+| 26.1 | Pass | 1280 × 800 | Pass | Pending |
+| 26.1.1 | Pass | 1280 × 800 | Pass | Pending |
+| 26.1.2 | Pass | 1536 × 864 | Pass | Pending |
+| 26.2 | Pass | 1280 × 800 | Pass | Pending |
+| 26.3 | Pass | 1440 × 900 | Pass | Pending |
+| 26.4 | Pass | 1280 × 800 | Pass | Pass |
+
+The test JVM used JDK 25. The oldest target compiles to Java 21 bytecode and still needs a separate Java 21 runtime check. The 26.4 dedicated connection used one development client and a disposable, loopback-only Fabric test server. It exercised the P shortcut, server synchronization, team creation, camera capture and reconnecting the screen. Multiple UUIDs were exercised in the service tests. No real-world user data was used. Windows performance counters, development account lookups and a migrated graphics option produced warnings during game startup. A transient Mojang asset download failed for 26.3 and the retry succeeded.
+
+Development found and corrected two 26.4 command registration failures and an oversized first-person model. Test and distribution build paths were separated after the package inspector detected a test fixture in a build during local testing. The custom item and UI were visually inspected in-game. Repeated screen redraws are checked for surface reuse and bounded control lists. A long-duration GPU or heap leak benchmark remains outstanding.
+
+## Running the checks
 
 The automated suite covers offline mail, sender isolation, group membership, role checks, location consent, moderation and budgets, schema version handling, strength caps, local navigation, rendering both themes, note autosave, timer completion and calculator history. It renders previews under build/previews. Run the tests using the [matrix instructions](../CONTRIBUTING.md).
 
@@ -10,7 +28,9 @@ The graphical smoke suite starts Minecraft through Fabric, adds a handset to the
 ./gradlew -Pmc=26.4 -Psmoke -PtestWidth=1280 -PtestHeight=800 runClient
 ```
 
-The optional additional dedicated connection test uses -Pdedicated in the same command. It needs the local administrator's acceptance of the [Minecraft EULA](https://aka.ms/MinecraftEULA) in run-smoke. The project does not set that flag.
+The optional additional dedicated connection test uses -Pdedicated in the same command. It needs the local administrator's acceptance of the [Minecraft EULA](https://aka.ms/MinecraftEULA) in run-smoke. The project does not set that flag. Keep the isolated server bound to loopback by setting server-ip=127.0.0.1 in run-smoke/server.properties. Use a fresh test directory.
+
+For the separate server-only JVM run `./gradlew -Pmc=26.4 -PheadlessTest runServer`. It uses the same isolated working directory and an ephemeral port. It starts, checks every phone recipe, logs the result and shuts down. Neither test entry point belongs in an installable JAR.
 
 ## Release checklist
 

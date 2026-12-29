@@ -18,6 +18,8 @@ foreach ($row in Get-Content versions.properties) {
 }
 ```
 
+After every target passes, run `python3 tools/bundle.py` to collect verified JARs, test counts and checksums under build/verified. It performs no network operations.
+
 Run `./gradlew -Pmc=26.4 -Psmoke runClient` on a computer with a supported graphics driver. This starts a temporary local game and writes test screenshots in run-smoke. See [testing](docs/testing.md) for the optional dedicated test. Test output uses a separate build path. Never run two Gradle builds at the same time in one checkout.
 
 Shared server and networking code lives in src/main. All screens, Java2D, camera, key and renderer code belongs in src/client or a client-specific adapter. The legacy source set uses the remapping Loom plugin. The modern, summer and winter adapters cover the later rendering APIs. Keep version changes in these directories. Avoid dependencies on game classes in business logic.
