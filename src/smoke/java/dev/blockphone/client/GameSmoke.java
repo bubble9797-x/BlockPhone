@@ -7,7 +7,7 @@ import dev.blockphone.Phones;
 public final class GameSmoke implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         try (var world=context.worldBuilder().create()) {
-            world.getConnection().waitForChunksDownload();
+            context.waitFor(mc -> mc.player!=null && mc.level!=null && Platform.screen()==null,600);
             world.getServer().runOnServer(server -> {
                 var player=server.getPlayerList().getPlayers().getFirst();
                 player.addItem(new net.minecraft.world.item.ItemStack(Phones.ITEMS.get("purple")));
@@ -18,8 +18,9 @@ public final class GameSmoke implements FabricClientGameTest {
             context.waitForScreen(PhoneScreen.class);
             exercise(context);
         }
+        if (!Boolean.getBoolean("blockphone.test.dedicated")) return;
         try (var server=context.worldBuilder().createServer(); var connection=server.connect()) {
-            connection.waitForChunksDownload();
+            context.waitFor(mc -> mc.player!=null && mc.level!=null && Platform.screen()==null,600);
             context.waitTicks(24);
             context.getInput().holdKeyFor(80,3);
             context.waitForScreen(PhoneScreen.class);

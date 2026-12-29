@@ -1,0 +1,53 @@
+name: Publish reviewed release to Modrinth
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Public GitHub release tag
+        required: true
+        type: string
+      game:
+        description: Tested game version
+        type: choice
+        required: true
+        options: ['1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4']
+      verified:
+        description: I tested this exact JAR in game and approve publication
+        required: true
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: inputs.verified && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: modrinth
+    env:
+      MC: ${{ inputs.game }}
+      TAG: ${{ inputs.tag }}
+      PROJECT: ${{ vars.MODRINTH_PROJECT_ID }}
+    steps:
+      - name: Download the reviewed JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test -n "$PROJECT"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          name="BlockPhone-${TAG#v}+$MC.jar"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$name" -p SHA256SUMS -D jars
+          mv jars/SHA256SUMS .
+          sha256sum -c --ignore-missing SHA256SUMS
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body --jq .body > changes.md
+      - name: Upload version to the configured project
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -eu
+          test -n "$MODRINTH_TOKEN"
+          jq -n --arg p "$PROJECT" --arg game "$MC" --arg v "${TAG#v}+$MC" --rawfile log changes.md \
+            '{name:("BlockPhone "+$v),version_number:$v,project_id:$p,game_versions:[$game],loaders:["fabric"],version_type:"release",featured:false,changelog:$log,file_parts:["jar"],primary_file:"jar",dependencies:[{project_id:"P7dR8mSH",dependency_type:"required"}]}' > metadata.json
+          curl --fail-with-body --silent --show-error -A "$GITHUB_REPOSITORY/CI" \
+            -H "Authorization: $MODRINTH_TOKEN" -F 'data=<metadata.json' \
+            -F "jar=@jars/BlockPhone-${TAG#v}+$MC.jar" https://api.modrinth.com/v2/version | jq -e .id

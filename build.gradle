@@ -10,7 +10,7 @@ def target = legacy ? 21 : 25
 apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 version = modVersion + '+' + mc
 group = 'dev.blockphone'
-layout.buildDirectory.set(file("build/$mc"))
+layout.buildDirectory.set(file(project.hasProperty("smoke") ? "build/smoke/$mc" : "build/$mc"))
 loom {
     splitEnvironmentSourceSets()
     mods {
@@ -58,6 +58,9 @@ tasks.register('classpath') {
 
 
 
+def runDedicated = project.hasProperty('dedicated')
+def windowWidth = findProperty('testWidth') ?: '1280'
+def windowHeight = findProperty('testHeight') ?: '800'
 if (project.hasProperty("smoke")) {
     sourceSets.client.java.srcDir("src/smoke/java")
     processResources {
@@ -70,7 +73,8 @@ if (project.hasProperty("smoke")) {
         vmArg "-Dfabric.client.gametest"
         vmArg "-Dfabric.client.gametest.modid=blockphone"
         vmArg "-Xmx2400m"
-        programArgs "--width", "1280", "--height", "800"
+        if (runDedicated) vmArg "-Dblockphone.test.dedicated=true"
+        programArgs "--width", windowWidth, "--height", windowHeight
         runDir "run-smoke"
     }
     tasks.withType(Jar).configureEach { enabled = false }
