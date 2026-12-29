@@ -57,7 +57,7 @@ abstract class Shell implements PhoneApps.Page {
             if (!v.notice.isBlank()) toast(v.notice);
             if (old!=null && old.self!=null && v.policy.notifications) {
                 long since=old.self.messages.isEmpty()?old.self.lastRead:old.self.messages.getLast().time();
-                for (Message m:v.self.messages) if (m.time()>since && !v.id.equals(m.from()) && !v.self.silent.contains(m.from()))
+                for (Message m:v.self.messages) if (m.time()>since && !v.id.equals(m.from()) && !v.self.silent.contains(m.from()) && !l.denied.contains("Messages") && !l.hidden.contains("Messages"))
                     notifyUser("Message from "+name(m.from()));
                 if (!old.announcement.equals(v.announcement) && !v.announcement.isBlank()) notifyUser(v.announcement);
                 if (!old.self.requests.containsAll(v.self.requests)) notifyUser("New contact request");
@@ -241,7 +241,7 @@ abstract class Shell implements PhoneApps.Page {
         a.g.clipRect(12,106,336,584);
         y=110-scroll;
         header=page;
-        if (!allowed(page)) text("This app is disabled by the server.");
+        if (!allowed(page) && !page.equals("Settings") && !page.equals("App Store")) text("This app is disabled by the server.");
         else if (l.denied.contains(page)) text("Permission is off. Open Settings to allow this app.");
         else if (ONLINE.contains(page) && !online()) text("Unavailable here. This app needs a server running BlockPhone with space for your profile.");
         else if (online() && v.policy.battery && v.self.battery<=0 && !page.equals("Settings"))
@@ -293,7 +293,7 @@ abstract class Shell implements PhoneApps.Page {
         a.text(time(now()),42,157,51,true,WHITE,216);
         a.text(online()?v.policy.name:"Local mode",46,181,14,false,WHITE,251);
         a.icon("Clock",250,101,60);
-        hit(26,68,308,131,()->open("Clock"));
+        if (!l.hidden.contains("Clock")) hit(26,68,308,131,()->open("Clock"));
         var list=new ArrayList<>(BUILTINS.subList(0,8));
         list.addAll(PhoneApps.apps.keySet());
         list.removeAll(l.hidden);
@@ -321,7 +321,7 @@ abstract class Shell implements PhoneApps.Page {
         }
         hit(x-7,top-6,72,label?91:71,()->open(name));
         if (name.equals("Messages") && online()) {
-            long n=v.self.messages.stream().filter(m -> !m.from().equals(v.id) && m.time()>v.self.lastRead).count();
+            long n=v.self.messages.stream().filter(m -> v.self.unread(m,v.id)).count();
             if (n>0) { a.dot(x+42,top-5,23,rgb(0xf02c55)); a.center(""+n,x+53,top+11,12,true,WHITE,22); }
         }
     }

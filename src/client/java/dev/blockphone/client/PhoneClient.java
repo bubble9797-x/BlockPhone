@@ -42,8 +42,8 @@ public final class PhoneClient implements ClientModInitializer, Bridge {
             if (phone==null) return;
             try {
                 View view=FilesStore.JSON.fromJson(reply.json(),View.class);
-                if (view!=null && view.policy!=null && view.id.equals(MC.player.getUUID()) && view.self!=null &&
-                    view.self.messages.size()<=250 && view.names.size()<=2200) phone.sync(view);
+                if (view!=null && view.validFor(MC.player.getUUID())) phone.sync(view);
+                else phone.toast("Phone profile unavailable");
             } catch (RuntimeException ignored) { phone.toast("Invalid phone data"); }
         });
     }
@@ -61,7 +61,7 @@ public final class PhoneClient implements ClientModInitializer, Bridge {
         Path dir=MC.gameDirectory.toPath().resolve("blockphone").resolve(scope.toString());
         images=dir.resolve("photos");
         phone=new Phone(Local.load(dir),this);
-        phone.act("sync");
+        phone.act("hello");
     }
     private void show(String color) {
         if (MC.player==null || MC.level==null) return;
@@ -91,7 +91,7 @@ public final class PhoneClient implements ClientModInitializer, Bridge {
             if (ticks%80==0) phone.act("sync");
             if (shutter>0 && --shutter==0) snap();
         } else shutter=0;
-        if (!requested && ticks%20==0) phone.act("sync");
+        if (!requested && ticks%20==0) phone.act("hello");
         if (ticks%4==0 && phone.locationAllowed() && client.player.onGround() && !client.player.isSpectator()) {
             var pos=client.player.blockPosition().below();
             var c=client.level.getBlockState(pos).getMapColor(client.level,pos);
@@ -107,7 +107,7 @@ public final class PhoneClient implements ClientModInitializer, Bridge {
     }
     public long worldTime() { return Platform.time(); }
     public void send(Action a) {
-        if(ClientPlayNetworking.canSend(Wire.Request.TYPE)) {
+        if(MC.getConnection()!=null && ClientPlayNetworking.canSend(Wire.Request.TYPE)) {
             ClientPlayNetworking.send(new Wire.Request(a));
             requested=true;
         }

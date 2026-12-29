@@ -42,7 +42,9 @@ final class PhoneScreen extends Platform {
     }
     @Override public boolean isPauseScreen() { return false; }
     @Override public void removed() {
-        ui.act("close");
-        ui.l.save(); dispose(); super.removed();
+        try {
+            ui.act("close");
+            ui.l.save();
+        } finally { dispose(); super.removed(); }
     }
 }

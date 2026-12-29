@@ -55,6 +55,7 @@ public final class BlockPhone implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server) -> {
             UUID id = handler.getPlayer().getUUID();
+            if (service==null) return;
             service.logout(id);
             active.remove(id);
             alerts.remove(id);
@@ -69,8 +70,8 @@ public final class BlockPhone implements ModInitializer {
             UUID id = player.getUUID();
             if (!service.allow(id) || context.server().getPlayerList().getPlayer(id)!=player) return;
             Action a = packet.action();
-            if ("sync".equals(a.op())) {
-                active.put(id,ticks);
+            if ("sync".equals(a.op()) || "hello".equals(a.op())) {
+                if ("sync".equals(a.op())) active.put(id,ticks);
                 service.refresh.add(id);
             } else if ("close".equals(a.op())) active.remove(id);
             else {
@@ -127,8 +128,8 @@ public final class BlockPhone implements ModInitializer {
             }));
             root.then(literal("reload").executes(c -> {
                 rules = Policy.load(CONFIG);
-                service.policy = rules;
-                service.prune();
+                service.reload(rules);
+                c.getSource().getServer().getPlayerList().getPlayers().forEach(p -> service.refresh.add(p.getUUID()));
                 c.getSource().sendSuccess(() -> Component.literal("BlockPhone reloaded. Use /reload for recipes."),true);
                 return 1;
             }));

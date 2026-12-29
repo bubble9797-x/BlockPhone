@@ -19,7 +19,11 @@ public final class GameSmoke implements FabricClientGameTest {
             exercise(context);
         }
         if (!Boolean.getBoolean("blockphone.test.dedicated")) return;
-        try (var server=context.worldBuilder().createServer(); var connection=server.connect()) {
+        var options=new java.util.Properties();
+        options.setProperty("server-ip","127.0.0.1");
+        options.setProperty("view-distance","4");
+        options.setProperty("simulation-distance","4");
+        try (var server=context.worldBuilder().createServer(options); var connection=server.connect()) {
             context.waitFor(mc -> mc.player!=null && mc.level!=null && Platform.screen()==null,600);
             context.waitTicks(24);
             context.getInput().holdKeyFor(80,3);

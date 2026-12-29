@@ -74,7 +74,7 @@ final class Phone extends Shell {
         row("Volume",l.volume+"%",()->{l.volume=(l.volume+20)%120; bridge.alert("Volume "+l.volume+"%");});
         if (page.equals(CONTROL)) {
             button("Lock phone",()->open(LOCK));
-            button("Open camera",()->open("Camera"));
+            if (permitted("Camera")) button("Open camera",()->open("Camera"));
             button("All settings",()->open("Settings"));
             return;
         }
@@ -94,7 +94,7 @@ final class Phone extends Shell {
             toggle(app,!l.denied.contains(app),()->{
                 if (!l.denied.remove(app)) {
                     l.denied.add(app);
-                    if (online() && v.sharing && (app.equals("Teams") || app.equals("Maps"))) act("share");
+                    if (online() && v.sharing && (app.equals("Teams") || app.equals("Maps"))) act("unshare");
                 }
             });
         }
@@ -103,7 +103,7 @@ final class Phone extends Shell {
             toggle("Contacts-only messages",v.self.privateInbox,()->act("inbox"));
             toggle("Hide online status",v.self.hideStatus,()->act("status"));
             toggle("List my strength",v.self.listStrength,()->act("leader"));
-            if (v.sharing) button("Stop location sharing",()->act("share"));
+            if (v.sharing) button("Stop location sharing",()->act("unshare"));
         }
     }
     void store() {
@@ -115,7 +115,7 @@ final class Phone extends Shell {
             !allowed(app)?null:()->{
                 if (!l.hidden.remove(app)) {
                     l.hidden.add(app);
-                    if (online() && v.sharing && (app.equals("Teams") || app.equals("Maps"))) act("share");
+                    if (online() && v.sharing && (app.equals("Teams") || app.equals("Maps"))) act("unshare");
                 }
             });
     }
@@ -281,7 +281,7 @@ final class Phone extends Shell {
         if (value!=null && !value.isBlank()) { heading(title); text(value); }
     }
     void person(UUID id,Runnable run) {
-        String label=name(id);
+        String label=(page.equals("Messages")?unreadLabel(id.toString()):"")+name(id);
         row((v.self.favourites.contains(id)?"★  ":"")+label,v.online.contains(id)?"Online":"Offline or private",id,run);
     }
     void contacts() {
@@ -315,8 +315,16 @@ final class Phone extends Shell {
             .forEach(id->person(id,()->{selected=id;sub("person");}));
     }
     boolean permitted(String name) { return allowed(name) && !l.denied.contains(name) && !l.hidden.contains(name); }
+    long unread(String id) {
+        return v.self.messages.stream().filter(m->m.thread().equals(id) && v.self.unread(m,v.id)).count();
+    }
+    String unreadLabel(String id) {
+        long count=unread(id);
+        return count==0?"":"● "+count+"  ";
+    }
     void conversation(String id,String label) {
-        thread=id; topic=label; sub("chat"); act("read");
+        thread=id; topic=label; sub("chat");
+        if (unread(id)>0) act("read",null,id);
     }
     void chat() {
         title(topic);
@@ -350,8 +358,8 @@ final class Phone extends Shell {
             return;
         }
         button("+  New group",()->{members.clear(); sub("group");});
-        if (v.team!=null && permitted("Teams")) button(v.team.name,()->conversation("t:"+v.self.team,v.team.name));
-        v.groups.forEach((id,g)->row(g.name,g.people.size()+" members",()->conversation("g:"+id,g.name)));
+        if (v.team!=null && permitted("Teams")) button(unreadLabel("t:"+v.self.team)+v.team.name,()->conversation("t:"+v.self.team,v.team.name));
+        v.groups.forEach((id,g)->row(unreadLabel("g:"+id)+g.name,g.people.size()+" members",()->conversation("g:"+id,g.name)));
         heading("DIRECT");
         var threads=new LinkedHashSet<UUID>();
         for(Message m:v.self.messages.reversed()) if(!m.thread().contains(":")) {
@@ -388,7 +396,7 @@ final class Phone extends Shell {
             button("Invite player",()->sub("invite"));
         }
         if (v.policy.teamSharing && permitted("Maps")) {
-            toggle("Share my live position",v.sharing,()->act("share"));
+            toggle("Share my live position",v.sharing,()->act(v.sharing?"unshare":"share"));
             v.locations.forEach((id,p)->row(name(id),p.label(),id,null));
         }
         heading("ROSTER");

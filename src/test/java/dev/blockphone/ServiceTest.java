@@ -108,6 +108,34 @@ class ServiceTest {
         Files.writeString(file,"{\"schema\":100}");
         assertThrows(IllegalStateException.class,()->new Service(file,rules,time::get));
     }
+    @Test void readMarkersAreScopedAndPersistAcrossRestarts() {
+        assertTrue(doAs(a,"dm",b,"Hello"));
+        assertTrue(doAs(c,"dm",b,"World"));
+        assertTrue(doAs(b,"read",null,a.toString()));
+        restart();
+        var user=read(b).self;
+        assertFalse(user.unread(user.messages.getFirst(),b));
+        assertTrue(user.unread(user.messages.getLast(),b));
+        assertFalse(doAs(b,"read",null,UUID.randomUUID().toString()));
+    }
+    @Test void invalidRepliesAndRevokedConsentAreRejected() {
+        var view=FilesStore.JSON.fromJson(FilesStore.JSON.toJson(read(a)),View.class);
+        assertTrue(view.validFor(a));
+        assertFalse(view.validFor(b));
+        view.locations.put(c,pos);
+        assertFalse(view.validFor(a));
+        doAs(a,"create",null,"Cloud");
+        doAs(a,"invite",b,"");
+        doAs(b,"accept",read(a).self.team,"");
+        rules.teamSharing=true;
+        doAs(b,"share",null,"");
+        assertTrue(read(a).validFor(a));
+        assertTrue(read(a).locations.containsKey(b));
+        rules.battery=true;
+        read(b).self.battery=0;
+        assertTrue(doAs(b,"unshare",null,""));
+        assertTrue(read(a).locations.isEmpty());
+    }
     @Test void progressionCapsAndNeverAppliesToVanillaAttributes() {
         rules.standaloneStrength=true;
         rules.strengthMax=3;

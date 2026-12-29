@@ -37,7 +37,7 @@ Tap the lock screen or swipe up. Click icons to open apps. Right-click or press 
 
 | App | What it does |
 |---|---|
-| Messages | Private mail, offline delivery, groups of contacts, team threads, timestamps, history and a global unread badge |
+| Messages | Private mail, offline delivery, groups of contacts, team threads, timestamps, history and per-chat unread indicators |
 | Contacts | Username lookup, online skin heads, private or offline status, requests, favourites, nicknames, mute, block and report |
 | Strength | Kills, deaths, ratio, optional level progression, change history, opt-in ranking and externally provided stats |
 | Teams | Invitations, membership and officer controls, team chat, totals, bulletin and opt-in live positions |

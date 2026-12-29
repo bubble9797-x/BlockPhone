@@ -10,7 +10,8 @@ def target = legacy ? 21 : 25
 apply plugin: legacy ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 version = modVersion + '+' + mc
 group = 'dev.blockphone'
-layout.buildDirectory.set(file(project.hasProperty("smoke") ? "build/smoke/$mc" : "build/$mc"))
+def testing = project.hasProperty('smoke') || project.hasProperty('headlessTest')
+layout.buildDirectory.set(file(testing ? "build/smoke/$mc" : "build/$mc"))
 loom {
     splitEnvironmentSourceSets()
     mods {
@@ -76,6 +77,21 @@ if (project.hasProperty("smoke")) {
         if (runDedicated) vmArg "-Dblockphone.test.dedicated=true"
         programArgs "--width", windowWidth, "--height", windowHeight
         runDir "run-smoke"
+    }
+    tasks.withType(Jar).configureEach { enabled = false }
+}
+if (project.hasProperty("headlessTest")) {
+    sourceSets.main.java.srcDir("src/headless/java")
+    processResources {
+        inputs.property("headless", true)
+        filesMatching("fabric.mod.json") {
+            filter { line -> line.replace('"entrypoints": {', '"entrypoints": { "server": ["dev.blockphone.ServerSmoke"],') }
+        }
+    }
+    loom.runs.server {
+        runDir "run-smoke"
+        vmArg "-Xmx1800m"
+        programArgs "--world", "headless-test-$mc", "--port", "0", "--nogui"
     }
     tasks.withType(Jar).configureEach { enabled = false }
 }

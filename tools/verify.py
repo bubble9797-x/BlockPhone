@@ -17,7 +17,7 @@ with ZipFile(candidates[0]) as jar:
     for key in ('main','client'):
         assert meta['entrypoints'][key][0].replace('.','/')+'.class' in entries
     assert meta['icon'] in entries and 'LICENSE_BlockPhone' in entries
-    assert not any(n.endswith(('.pem','.key','GameSmoke.class','.log')) or n.startswith(('config/','saves/')) for n in entries)
+    assert not any(n.endswith(('.pem','.key','GameSmoke.class','ServerSmoke.class','.log')) or n.startswith(('config/','saves/')) for n in entries)
     for item in ('phone_black','phone_silver','phone_white','phone_blue','phone_purple'):
         parse('assets/blockphone/items/'+item+'.json')
         parse('assets/blockphone/models/item/'+item+'.json')

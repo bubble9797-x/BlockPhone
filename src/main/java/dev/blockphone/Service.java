@@ -46,6 +46,7 @@ public final class Service {
         long cutoff = clock.getAsLong() - policy.retentionDays * 86400000L;
         db.users.values().forEach(p -> {
             if (p.messages.removeIf(m -> m.time() < cutoff)) dirty = true;
+            trimReads(p);
             while (p.messages.size() > policy.maxMessages) { p.messages.removeFirst(); dirty = true; }
         });
         if (db.reports.removeIf(r -> r.time() < cutoff)) dirty = true;
@@ -61,6 +62,12 @@ public final class Service {
         me.name = name;
         dirty = true;
         return me;
+    }
+
+    public void reload(Policy next) {
+        policy=next;
+        sharing.clear();
+        prune();
     }
 
     public void logout(UUID id) {
@@ -173,10 +180,19 @@ public final class Service {
         p.team = null;
     }
 
+    private void trimReads(Profile p) {
+        if (!p.seen.isEmpty()) {
+            Set<String> kept = new HashSet<>();
+            for (Message m:p.messages) kept.add(m.thread());
+            if (p.seen.keySet().retainAll(kept)) dirty=true;
+        }
+    }
+
     private void deliver(UUID from, UUID to, String thread, String text, long now) {
         Profile p = db.users.get(to);
         p.messages.add(new Message(from,thread,text,now));
         while (p.messages.size() > policy.maxMessages) p.messages.removeFirst();
+        if (p.seen.size()>=policy.maxMessages) trimReads(p);
         refresh.add(to);
     }
     private void checkPost(UUID id, Profile p, long now) {
@@ -188,6 +204,11 @@ public final class Service {
     public String act(UUID id, Action action, Place place) {
         try {
             Profile p = db.users.get(id);
+            if ("unshare".equals(action.op())) {
+                sharing.remove(id);
+                if (p!=null && db.teams.containsKey(p.team)) refresh.addAll(db.teams.get(p.team).people);
+                return "Location sharing off";
+            }
             require(p!=null && (!policy.battery || p.battery>0));
             String op = action.op(), text = action.body();
             UUID key = action.target().isEmpty() ? null : UUID.fromString(action.target());
@@ -241,9 +262,17 @@ public final class Service {
                     refresh.addAll(g.people);
                     if (g.owner.equals(id) || g.people.size()<2) db.groups.remove(key);
                 }
-                case "read" -> p.lastRead = now;
+                case "read" -> {
+                    String thread=clean(text,38);
+                    require(p.messages.stream().anyMatch(m -> m.thread().equals(thread)));
+                    trimReads(p);
+                    p.seen.put(thread,now);
+                }
                 case "inbox" -> p.privateInbox = !p.privateInbox;
-                case "status" -> p.hideStatus = !p.hideStatus;
+                case "status" -> {
+                    p.hideStatus = !p.hideStatus;
+                    if (p.hideStatus) sharing.remove(id);
+                }
                 case "leader" -> p.listStrength = !p.listStrength;
                 case "create" -> {
                     require(team==null && !p.muted);
@@ -286,7 +315,8 @@ public final class Service {
                     require(team!=null && policy.teamSharing && policy.enabled("Maps") && place!=null
                         && policy.dimensions.contains(place.dimension()));
                     if (op.equals("share")) {
-                        if (!sharing.remove(id)) sharing.add(id);
+                        require(!p.hideStatus);
+                        sharing.add(id);
                     } else {
                         checkPost(id,p,now);
                         require(policy.messaging && policy.enabled("Messages"));

@@ -57,6 +57,32 @@ class PhoneTest implements Bridge {
         phone.deadline=1; phone.tick();
         assertEquals("Timer complete",phone.notices.getFirst());
     }
+    @Test void screenReuseDoesNotAccumulateControls() {
+        var prefs=Local.load(dir);
+        prefs.reduced=true;
+        var p=new Phone(prefs,this);
+        var buffer=p.a.image;
+        for(int i=0;i<12;i++) {
+            for(String app:List.of("Settings","Notes","Calculator",Shell.HOME)) {
+                p.open(app);
+                p.draw();
+                assertSame(buffer,p.a.image);
+                assertTrue(p.targets.size()<32);
+                assertTrue(p.recent.size()<=8);
+                assertTrue(p.heads.isEmpty());
+            }
+        }
+        assertEquals(3,p.recent.size());
+    }
+    @Test void historyAndTerrainAreBounded() {
+        Local l=Local.load(dir);
+        for(int i=0;i<17000;i++) l.explore(new Place("world",i,60,0),i);
+        assertEquals(16384,l.terrain.get("world").size());
+        assertFalse(l.terrain.get("world").containsKey("0,0"));
+        l.denied.add("Maps");
+        l.explore(new Place("world",30000,60,0),1);
+        assertFalse(l.terrain.get("world").containsKey("30000,0"));
+    }
     @Test void arithmeticAndHistory() {
         var calc=new Local.Calculator();
         var history=new ArrayList<String>();
